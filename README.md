@@ -1,15 +1,20 @@
-# Z890 Hackintosh
+# ASUS TUF GAMING Z890-PLUS WIFI Hackintosh
 
-Intel Z890 platform Hackintosh configuration based on OpenCore.
+Intel Z890 (Arrow Lake-S) desktop Hackintosh configuration based on OpenCore, running **macOS Sequoia 15.8.1 (24H32)** with **SMBIOS `MacPro7,1`**.
 
 ## System Overview
 
 | Component | Specification |
 |-----------|---------------|
-| **Motherboard** | ASUSTEK TUF GAMING Z890-PLUS WIFI |
-| **Chipset** | Z890 |
+| **Motherboard** | ASUS TUF GAMING Z890-PLUS WIFI |
+| **Chipset** | Intel Z890 |
 | **CPU** | Intel Core Ultra 7 265K (Arrow Lake-S, 20 cores) |
-| **GPU** | AMD Radeon RX 6600 XT (Navi 23) |
+| **Memory** | 64 GB (2 × 32 GB) Corsair DDR5-4800 (`CMK5X32G2B60Z38A2`) |
+| **GPU** | NVIDIA GeForce RTX 3060 12 GB (`10DE:2487`) via [NullMoth NVIDIA macOS Driver](https://github.com/nullmoth/nvidia-macos-driver) v3.4.1 |
+| **Audio** | Realtek ALC1168 (`AppleALC`, `alcid=89`) + NVIDIA Display Audio (`NMHDA.kext`) |
+| **Ethernet** | Intel I226-V 2.5GbE (`8086:125C`, `AppleIGC.kext`) |
+| **Wi-Fi / Bluetooth** | Intel Wi-Fi (`itlwm.kext` + `ForbiddenItlwm.kext`) / Intel Bluetooth (`IntelBluetoothFirmware.kext`, `IntelBTPatcher.kext`, `BlueToolFixup.kext`, `BTLEAdvFixup.kext`) |
+| **Thunderbolt 4 / USB4** | Intel Arrow Lake-S USB4 Host Router (`8086:7EC2` `TDM0@D,2`, `TRP0/TRP1` `8086:7EC4/7EC5`) via `Z890USB4.kext` |
 | **Firmware** | UEFI (OpenCore) |
 | **BIOS Version** | 2401 (Released 2025-09-12) |
 
@@ -19,49 +24,42 @@ Intel Z890 platform Hackintosh configuration based on OpenCore.
 |-------|-----------|-------|
 | NVMe #1 | Lexar NM790 | GLOWAY YCQ2TNVMe-M.2/80 |
 | NVMe #2 | Lexar NM790 | Lexar SSD ARES 4TB |
-| SATA/PCIe | 2550 NVMe SSD | CT1000P3PSSD8 (Crucial P3 Plus) |
-
-## Audio
-
-- **AMD High Definition Audio** — HDMI/DP audio via RX 6600 XT
-- **Realtek ALC1168** — onboard HD audio (10EC-1168)
-
-## Network
-
-- **Intel I226-V** — Gigabit Ethernet (8086-125C)
-
-## USB
-
-- Intel USB 3.20 xHCI Controller (PCI: d,0)
-- Intel USB 3.20 xHCI Controller (PCI: 14,0)
-- USB4 Host Router
+| NVMe #3 | Crucial 2550 | CT1000P3PSSD8 (Crucial P3 Plus) |
 
 ## Display
 
 | Monitor | Connection | Resolution |
 |---------|-----------|------------|
-| X27 Fusion | DisplayPort | 1920x1080 |
-| RV100 (LG) | HDMI | 3840x2160 |
+| X27 Fusion | DisplayPort (RTX 3060) | 3840 × 2160 (4K UHD) |
+| RV100 (LG) | HDMI (RTX 3060) | 3840 × 2160 (4K UHD) |
 
-## Input Devices
+## Thunderbolt 4 / USB4 (`Z890USB4.kext`)
 
-- Apple Aluminium Keyboard (ANSI) — USB
-- Apple Magic Mouse — USB
-- Generic USB HID device (0B05-19AF)
+- Native macOS Software Connection Manager (`Z890USB4.kext`) for the onboard Z890 USB4 NHI (`8086:7EC2`).
+- Supports 40 Gb/s dual-lane link, PCIe tunneling (`TRP0`/`TRP1`), and native **System Information → Thunderbolt/USB4** (`SPThunderboltDataType`) reporting.
+- Fixed kernel prelink loading on macOS 15 (`-fno-use-cxa-atexit`), eliminated unnecessary TX descriptor interrupts, and added USB4 `Notification ACK` handling to prevent downstream HotPlug event storms.
+- Emergency kill switch in `boot-args`: `-z890usb4_off`.
 
-## ACPI
+## Key Kexts & ACPI
 
-- Custom SSDT/DSDT patches applied
-- Multiple ACPI fan controls (FAN0-FAN4)
-- Thermal zones configured
-- GPIO/I2C controllers enabled for peripheral support
+- **ACPI**: `SSDT-EC.aml`, `SSDT-PLUG-ALT.aml`, `SSDT-RTCAWAC.aml`, `SSDT-SBUS.aml`, `SSDT-USB-Reset.aml`, `SSDT-USBX.aml`
+- **Core Kexts**: `Lilu`, `VirtualSMC` (`SMCProcessor`, `SMCSuperIO`), `WhateverGreen`, `CpuTopologyRebuild`, `RestrictEvents`, `AMFIPass`, `NVMeFix`, `AppleMCEReporterDisabler`
+- **Audio / Network / USB / TB4**: `AppleALC`, `NMHDA`, `AppleIGC`, `itlwm`, `ForbiddenItlwm`, `BlueToolFixup`, `BTLEAdvFixup`, `IntelBluetoothFirmware`, `IntelBTPatcher`, `USBToolBox`, `UTBMap_for_Tahoe`, `Z890USB4`
+
+## Known Issues
+
+- **Thunderbolt hot-replug freeze with NullMoth NVIDIA driver (`NVRM 3.4.1`)**:
+  - Cold boot with Thunderbolt devices connected works normally, and unplugging works cleanly.
+  - Replugging a Thunderbolt device causes `IOPCIFamily` to expand `TRP1`'s bus range (`4:5 -> 4:8`) and rewrite `Bridge Command` on sibling root port `RP01 (0:6:0)` (where the RTX 3060 resides), which triggers `NVRM` (`STUB nv_schedule_uvm_isr` → `NVAccel: CE copy TIMED OUT`) and freezes `WindowServer`.
+  - Tracked upstream at [nullmoth/nvidia-macos-driver#769](https://github.com/nullmoth/nvidia-macos-driver/issues/769). Workaround: connect Thunderbolt devices before booting until fixed in `NVRM`.
 
 ## BIOS Settings
 
 - Secure Boot: **Disabled**
-- Firmware Type: UEFI
-- System Type: x64-based
+- Above 4G Decoding: **Enabled**
+- Firmware Type: UEFI (x64-based)
 
 ## Reference
 
-Hardware profile exported from [report.json](report.json).
+- Hardware profile exported from [Report.json](Report.json)
+- macOS System Information snapshot: [Mac Pro.spx](Mac%20Pro.spx)
