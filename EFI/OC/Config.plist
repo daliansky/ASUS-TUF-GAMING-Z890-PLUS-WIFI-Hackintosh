@@ -571,13 +571,13 @@
 				<key>Arch</key>
 				<string>Any</string>
 				<key>BundlePath</key>
-				<string>Z890USB4.kext</string>
+				<string>OpenUSB4.kext</string>
 				<key>Comment</key>
-				<string>V1.0.0</string>
+				<string>OpenUSB4 v0.9.0-beta.1</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
-				<string>Contents/MacOS/Z890USB4</string>
+				<string>Contents/MacOS/OpenUSB4</string>
 				<key>MaxKernel</key>
 				<string></string>
 				<key>MinKernel</key>

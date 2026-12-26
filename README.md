@@ -14,7 +14,7 @@ Intel Z890 (Arrow Lake-S) desktop Hackintosh configuration based on OpenCore, ru
 | **Audio** | Realtek ALC1168 (`AppleALC`, `alcid=89`) + NVIDIA Display Audio (`NMHDA.kext`) |
 | **Ethernet** | Intel I226-V 2.5GbE (`8086:125C`, `AppleIGC.kext`) |
 | **Wi-Fi / Bluetooth** | Intel Wi-Fi (`itlwm.kext` + `ForbiddenItlwm.kext`) / Intel Bluetooth (`IntelBluetoothFirmware.kext`, `IntelBTPatcher.kext`, `BlueToolFixup.kext`, `BTLEAdvFixup.kext`) |
-| **Thunderbolt 4 / USB4** | Intel Arrow Lake-S USB4 Host Router (`8086:7EC2` `TDM0@D,2`, `TRP0/TRP1` `8086:7EC4/7EC5`) via `Z890USB4.kext` |
+| **Thunderbolt 4 / USB4** | Intel Arrow Lake-S USB4 Host Router (`8086:7EC2` `TDM0@D,2`, `TRP0/TRP1` `8086:7EC4/7EC5`) via [OpenUSB4.kext](https://github.com/yuanshuai2017/OpenUSB4) () |
 | **Firmware** | UEFI (OpenCore) |
 | **BIOS Version** | 2401 (Released 2025-09-12) |
 
@@ -33,18 +33,18 @@ Intel Z890 (Arrow Lake-S) desktop Hackintosh configuration based on OpenCore, ru
 | X27 Fusion | DisplayPort (RTX 3060) | 3840 × 2160 (4K UHD) |
 | RV100 (LG) | HDMI (RTX 3060) | 3840 × 2160 (4K UHD) |
 
-## Thunderbolt 4 / USB4 (`Z890USB4.kext`)
+## Thunderbolt 4 / USB4 ([OpenUSB4.kext](https://github.com/yuanshuai2017/OpenUSB4))
 
-- Native macOS Software Connection Manager (`Z890USB4.kext`) for the onboard Z890 USB4 NHI (`8086:7EC2`).
-- Supports 40 Gb/s dual-lane link, PCIe tunneling (`TRP0`/`TRP1`), and native **System Information → Thunderbolt/USB4** (`SPThunderboltDataType`) reporting.
+- Native macOS Software Connection Manager ([OpenUSB4.kext](https://github.com/yuanshuai2017/OpenUSB4) , upstream merged Z890 Arrow Lake-S support) for the onboard Z890 USB4 NHI ().
+- Supports 40 Gb/s dual-lane link, PCIe tunneling (/), native **Thunderbolt Bridge ( /  with TSO4)**, and native **System Information → Thunderbolt/USB4** () reporting.
 - Fixed kernel prelink loading on macOS 15 (`-fno-use-cxa-atexit`), eliminated unnecessary TX descriptor interrupts, and added USB4 `Notification ACK` handling to prevent downstream HotPlug event storms.
-- Emergency kill switch in `boot-args`: `-z890usb4_off`.
+- Emergency kill switches in :  (disable driver) /  (disable Thunderbolt IP bridge).
 
 ## Key Kexts & ACPI
 
 - **ACPI**: `SSDT-EC.aml`, `SSDT-PLUG-ALT.aml`, `SSDT-RTCAWAC.aml`, `SSDT-SBUS.aml`, `SSDT-USB-Reset.aml`, `SSDT-USBX.aml`
 - **Core Kexts**: `Lilu`, `VirtualSMC` (`SMCProcessor`, `SMCSuperIO`), `WhateverGreen`, `CpuTopologyRebuild`, `RestrictEvents`, `AMFIPass`, `NVMeFix`, `AppleMCEReporterDisabler`
-- **Audio / Network / USB / TB4**: `AppleALC`, `NMHDA`, `AppleIGC`, `itlwm`, `ForbiddenItlwm`, `BlueToolFixup`, `BTLEAdvFixup`, `IntelBluetoothFirmware`, `IntelBTPatcher`, `USBToolBox`, `UTBMap_for_Tahoe`, `Z890USB4`
+- **Audio / Network / USB / TB4**: `AppleALC`, `NMHDA`, `AppleIGC`, `itlwm`, `ForbiddenItlwm`, `BlueToolFixup`, `BTLEAdvFixup`, `IntelBluetoothFirmware`, `IntelBTPatcher`, `USBToolBox`, `UTBMap_for_Tahoe`, `OpenUSB4`
 
 ## Known Issues
 
