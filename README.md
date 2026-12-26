@@ -61,6 +61,10 @@ Intel Z890 (Arrow Lake-S) desktop Hackintosh configuration based on OpenCore, ru
 - Above 4G Decoding: **Enabled**
 - Firmware Type: UEFI (x64-based)
 
+## Screenshots
+
+![Z890 Hackintool Misc](ScreenShots/Z890-Hackintool-Misc.png)
+
 ## Reference
 
 - Hardware profile exported from [Report.json](Report.json)
