@@ -14,7 +14,7 @@ Intel Z890 (Arrow Lake-S) desktop Hackintosh configuration based on OpenCore, ru
 | **Audio** | Realtek ALC1168 (`AppleALC`, `alcid=89`) + NVIDIA Display Audio (`NMHDA.kext`) |
 | **Ethernet** | Intel I226-V 2.5GbE (`8086:125C`, `AppleIGC.kext`) |
 | **Wi-Fi / Bluetooth** | Intel Wi-Fi (`itlwm.kext` + `ForbiddenItlwm.kext`) / Intel Bluetooth (`IntelBluetoothFirmware.kext`, `IntelBTPatcher.kext`, `BlueToolFixup.kext`, `BTLEAdvFixup.kext`) |
-| **Thunderbolt 4 / USB4** | Intel Arrow Lake-S USB4 Host Router (`8086:7EC2` `TDM0@D,2`, `TRP0/TRP1` `8086:7EC4/7EC5`) via [OpenUSB4.kext](https://github.com/yuanshuai2017/OpenUSB4) (`v0.9.0-beta.1`) |
+| **Thunderbolt 4 / USB4** | Intel Arrow Lake-S USB4 Host Router (`8086:7EC2` `TDM0@D,2`, `TRP0/TRP1` `8086:7EC4/7EC5`) via [OpenUSB4.kext](https://github.com/yuanshuai2017/OpenUSB4) (`v0.12.1`) |
 | **Firmware** | UEFI (OpenCore) |
 | **BIOS Version** | 2401 (Released 2025-09-12) |
 
@@ -35,7 +35,7 @@ Intel Z890 (Arrow Lake-S) desktop Hackintosh configuration based on OpenCore, ru
 
 ## Thunderbolt 4 / USB4 ([OpenUSB4.kext](https://github.com/yuanshuai2017/OpenUSB4))
 
-- Native macOS Software Connection Manager ([OpenUSB4.kext](https://github.com/yuanshuai2017/OpenUSB4) `v0.9.0-beta.1`, upstream merged Z890 Arrow Lake-S support) for the onboard Z890 USB4 NHI (`8086:7EC2`).
+- Native macOS Software Connection Manager ([OpenUSB4.kext](https://github.com/yuanshuai2017/OpenUSB4) `v0.12.1`, upstream merged Z890 Arrow Lake-S support) for the onboard Z890 USB4 NHI (`8086:7EC2`).
 - Supports 40 Gb/s dual-lane link, PCIe tunneling (`TRP0`/`TRP1`), native **Thunderbolt Bridge (`bridge0` / `en3` with TSO4)**, and native **System Information → Thunderbolt/USB4** (`SPThunderboltDataType`) reporting.
 - Fixed kernel prelink loading on macOS 15 (`-fno-use-cxa-atexit`), eliminated unnecessary TX descriptor interrupts, and added USB4 `Notification ACK` handling to prevent downstream HotPlug event storms.
 - Emergency kill switches in `boot-args`: `-openusb4_off` (disable driver) / `-openusb4_nonet` (disable Thunderbolt IP bridge).
