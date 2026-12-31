@@ -46,6 +46,14 @@ Intel Z890 (Arrow Lake-S) desktop Hackintosh configuration based on OpenCore, ru
 - **Core Kexts**: `Lilu`, `VirtualSMC` (`SMCProcessor`, `SMCSuperIO`), `WhateverGreen`, `CpuTopologyRebuild`, `RestrictEvents`, `AMFIPass`, `NVMeFix`, `AppleMCEReporterDisabler`
 - **Audio / Network / USB / TB4**: `AppleALC`, `NMHDA`, `AppleIGC`, `itlwm`, `ForbiddenItlwm`, `BlueToolFixup`, `BTLEAdvFixup`, `IntelBluetoothFirmware`, `IntelBTPatcher`, `USBToolBox`, `UTBMap_for_Tahoe`, `OpenUSB4`
 
+## Memory Stability Fix (`0x180000000` UEFI/CBMR)
+
+- Under heavy memory pressure (e.g., writing 10+ GB files to NVMe), macOS may hit leftover UEFI firmware/CBMR pages around physical address `0x180000000` (`0x180000000`–`0x180028FFF`), causing `vm_page_validate_no_references @vm_resident.c:731` or `PTE Corruption @pmap.h:478` panics.
+- Fixed with dual protection in OpenCore:
+  1. **`UEFI -> ReservedMemory`**: reserves `0x180000000` (`Size = 0x100000`, 1 MiB, `Type = Reserved`) so macOS never allocates those pages.
+  2. **`UEFI -> Drivers -> LegionCbmrFix.efi`** ([WTLLegionCbmrFix v1.0.0](https://github.com/watchthelight-labs/WTLLegionCbmrFix)): unloads any `cbmr_driver.efi` image before macOS boots and reserves its range.
+- Verified with ~150 GB continuous large-file writes (10 × 15 GB) with zero panics.
+
 ## Known Issues
 
 - **Thunderbolt hot-replug freeze with NullMoth NVIDIA driver (`NVRM 3.4.1`)**:

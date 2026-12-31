@@ -1239,6 +1239,18 @@
 				<key>Path</key>
 				<string>OpenCanopy.efi</string>
 			</dict>
+			<dict>
+				<key>Arguments</key>
+				<string></string>
+				<key>Comment</key>
+				<string>Unload UEFI cbmr_driver.efi and reserve 0x180000000</string>
+				<key>Enabled</key>
+				<true/>
+				<key>LoadEarly</key>
+				<false/>
+				<key>Path</key>
+				<string>LegionCbmrFix.efi</string>
+			</dict>
 		</array>
 		<key>Input</key>
 		<dict>
@@ -1375,7 +1387,20 @@
 			<false/>
 		</dict>
 		<key>ReservedMemory</key>
-		<array/>
+		<array>
+			<dict>
+				<key>Address</key>
+				<integer>6442450944</integer>
+				<key>Comment</key>
+				<string>Reserve 0x180000000 (1 MiB) to prevent UEFI/CBMR vm_page_validate_no_references panic</string>
+				<key>Enabled</key>
+				<true/>
+				<key>Size</key>
+				<integer>1048576</integer>
+				<key>Type</key>
+				<string>Reserved</string>
+			</dict>
+		</array>
 		<key>Unload</key>
 		<array/>
 	</dict>
